@@ -1,0 +1,47 @@
+﻿@{
+    ViewData["Title"] = "Home Page";
+}
+
+<h1 class="text-center text-primary mb-4 mt-4">Student Management System</h1>
+
+<!-- Cards Section -->
+<div class="row mb-5">
+    <div class="col-md-4 mb-4">
+        <div class="card h-100 shadow border" style="transition: transform 0.2s, box-shadow 0.2s; cursor: pointer; background-color: #ffffff;">
+            <div class="card-body text-center d-flex flex-column p-4">
+                <div class="mb-3">
+                    <i class="fas fa-id-card text-success" style="font-size: 3rem;"></i>
+                </div>
+                <h5 class="card-title fw-bold" style="color: #212529;">GATE PASS</h5>
+                <p class="card-text flex-grow-1" style="color: #6c757d;">Manage student gate pass requests and approvals for campus entry and exit.</p>
+                <a href="@Url.Action("Index", "GatePass")" class="btn btn-success btn-lg mt-auto" style="color: white;">Access</a>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4 mb-4">
+        <div class="card h-100 shadow border" style="transition: transform 0.2s, box-shadow 0.2s; cursor: pointer; background-color: #ffffff;">
+            <div class="card-body text-center d-flex flex-column p-4">
+                <div class="mb-3">
+                    <i class="fas fa-calendar-check text-primary" style="font-size: 3rem;"></i>
+                </div>
+                <h5 class="card-title fw-bold" style="color: #212529;">RESERVATION</h5>
+                <p class="card-text flex-grow-1" style="color: #6c757d;">Book and manage reservations for facilities, rooms, and campus resources.</p>
+                <a href="#" class="btn btn-primary btn-lg mt-auto" style="color: white;">Access</a>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4 mb-4">
+        <div class="card h-100 shadow border" style="transition: transform 0.2s, box-shadow 0.2s; cursor: pointer; background-color: #ffffff;">
+            <div class="card-body text-center d-flex flex-column p-4">
+                <div class="mb-3">
+                    <i class="fas fa-lock text-warning" style="font-size: 3rem;"></i>
+                </div>
+                <h5 class="card-title fw-bold" style="color: #212529;">LOCKER</h5>
+                <p class="card-text flex-grow-1" style="color: #6c757d;">Assign and manage student lockers for secure storage of personal belongings.</p>
+                <a href="#" class="btn btn-warning btn-lg mt-auto" style="color: white;">Access</a>
+            </div>
+        </div>
+    </div>
+</div>

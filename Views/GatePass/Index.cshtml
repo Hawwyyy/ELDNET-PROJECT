@@ -1,0 +1,254 @@
+@model MyMvcApp.Models.GatePassApplication
+
+@{
+    ViewData["Title"] = "Gate Pass Application";
+}
+
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2 class="text-primary mb-0">Gate Pass Application</h2>
+                <a href="@Url.Action("Index", "Home")" class="btn btn-outline-secondary">Back to Home</a>
+            </div>
+        </div>
+    </div>
+
+    @if (!ViewData.ModelState.IsValid)
+    {
+        <div class="alert alert-danger">
+            <h6><i class="fas fa-exclamation-triangle"></i> Please correct the following errors:</h6>
+            <ul class="mb-0">
+                @foreach (var error in ViewData.ModelState.Values.SelectMany(v => v.Errors))
+                {
+                    <li>@error.ErrorMessage</li>
+                }
+            </ul>
+        </div>
+    }
+
+    <div class="card">
+        <div class="card-body">
+            <form asp-action="Index" method="post" novalidate>
+                @Html.AntiForgeryToken()
+                <!-- Personal Information Section -->
+                <div class="row mb-4">
+                    <div class="col-12">
+                        <h5 class="text-secondary border-bottom pb-2">Personal Information</h5>
+                    </div>
+                </div>
+
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <label asp-for="LastName" class="form-label">Last Name <span class="text-danger">*</span></label>
+                        <input asp-for="LastName" class="form-control" required>
+                        <span asp-validation-for="LastName" class="text-danger"></span>
+                    </div>
+                    <div class="col-md-6">
+                        <label asp-for="FirstName" class="form-label">First Name <span class="text-danger">*</span></label>
+                        <input asp-for="FirstName" class="form-control" required>
+                        <span asp-validation-for="FirstName" class="text-danger"></span>
+                    </div>
+                </div>
+
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <label asp-for="SchoolYear" class="form-label">Application for School Year <span class="text-danger">*</span></label>
+                        <input asp-for="SchoolYear" class="form-control" placeholder="e.g., 2024-2025" required>
+                        <span asp-validation-for="SchoolYear" class="text-danger"></span>
+                    </div>
+                    <div class="col-md-6">
+                        <label asp-for="Date" class="form-label">Date <span class="text-danger">*</span></label>
+                        <input asp-for="Date" class="form-control" type="date" required min="@DateTime.Now.ToString("yyyy-MM-dd")" max="@DateTime.Now.AddYears(1).ToString("yyyy-MM-dd")">
+                        <span asp-validation-for="Date" class="text-danger"></span>
+                    </div>
+                </div>
+
+                <div class="row mb-3">
+                    <div class="col-12">
+                        <label asp-for="Address" class="form-label">Address <span class="text-danger">*</span></label>
+                        <textarea asp-for="Address" class="form-control" rows="2" required></textarea>
+                        <span asp-validation-for="Address" class="text-danger"></span>
+                    </div>
+                </div>
+
+                <!-- Category Section -->
+                <div class="row mb-4">
+                    <div class="col-12">
+                        <h5 class="text-secondary border-bottom pb-2">Category</h5>
+                    </div>
+                </div>
+
+                <div class="row mb-3">
+                    <div class="col-md-4">
+                        <label class="form-label">Category <span class="text-danger">*</span></label>
+                        <div>
+                            <div class="form-check">
+                                <input asp-for="Category" class="form-check-input" type="radio" value="student" id="student" required>
+                                <label class="form-check-label" for="student">Student</label>
+                            </div>
+                            <div class="form-check">
+                                <input asp-for="Category" class="form-check-input" type="radio" value="faculty" id="faculty" required>
+                                <label class="form-check-label" for="faculty">Faculty</label>
+                            </div>
+                            <div class="form-check">
+                                <input asp-for="Category" class="form-check-input" type="radio" value="non-teaching" id="nonTeaching" required>
+                                <label class="form-check-label" for="nonTeaching">Non-Teaching Staff</label>
+                            </div>
+                        </div>
+                        <span asp-validation-for="Category" class="text-danger"></span>
+                    </div>
+                    <div class="col-md-4">
+                        <label asp-for="Department" class="form-label">Department <span class="text-danger">*</span></label>
+                        <input asp-for="Department" class="form-control" required>
+                        <span asp-validation-for="Department" class="text-danger"></span>
+                    </div>
+                    <div class="col-md-4">
+                        <label asp-for="CourseYear" class="form-label">Course & Year <span class="text-danger">*</span></label>
+                        <input asp-for="CourseYear" class="form-control" placeholder="e.g., BSIT 3rd Year" required>
+                        <span asp-validation-for="CourseYear" class="text-danger"></span>
+                    </div>
+                </div>
+
+                <!-- Vehicle Information Section -->
+                <div class="row mb-4">
+                    <div class="col-12">
+                        <h5 class="text-secondary border-bottom pb-2">Vehicle Information</h5>
+                    </div>
+                </div>
+
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <label asp-for="PlateNo" class="form-label">Vehicle Plate Number <span class="text-danger">*</span></label>
+                        <input asp-for="PlateNo" class="form-control" required>
+                        <span asp-validation-for="PlateNo" class="text-danger"></span>
+                    </div>
+                    <div class="col-md-6">
+                        <label asp-for="RegExpiry" class="form-label">Registration Expiry Date <span class="text-danger">*</span></label>
+                        <input asp-for="RegExpiry" class="form-control" type="date" required min="@DateTime.Now.ToString("yyyy-MM-dd")" max="@DateTime.Now.AddYears(10).ToString("yyyy-MM-dd")">
+                        <span asp-validation-for="RegExpiry" class="text-danger"></span>
+                    </div>
+                </div>
+
+                <div class="row mb-3">
+                    <div class="col-md-4">
+                        <label asp-for="VehicleType" class="form-label">Vehicle Type <span class="text-danger">*</span></label>
+                        <select asp-for="VehicleType" class="form-select" required>
+                            <option value="">Select Vehicle Type</option>
+                            <option value="motorcycle">Motorcycle</option>
+                            <option value="car">Car</option>
+                            <option value="suv">SUV</option>
+                            <option value="van">Van</option>
+                            <option value="truck">Truck</option>
+                            <option value="bicycle">Bicycle</option>
+                            <option value="other">Other</option>
+                        </select>
+                        <span asp-validation-for="VehicleType" class="text-danger"></span>
+                    </div>
+                    <div class="col-md-4">
+                        <label asp-for="Maker" class="form-label">Maker/Brand <span class="text-danger">*</span></label>
+                        <input asp-for="Maker" class="form-control" placeholder="e.g., Toyota, Honda" required>
+                        <span asp-validation-for="Maker" class="text-danger"></span>
+                    </div>
+                    <div class="col-md-4">
+                        <label asp-for="Color" class="form-label">Color <span class="text-danger">*</span></label>
+                        <input asp-for="Color" class="form-control" required>
+                        <span asp-validation-for="Color" class="text-danger"></span>
+                    </div>
+                </div>
+
+                <!-- Submit Button -->
+                <div class="row mt-4">
+                    <div class="col-12">
+                        <div class="d-flex justify-content-end gap-2">
+                            <a href="@Url.Action("Index", "Home")" class="btn btn-secondary">Cancel</a>
+                            <button type="submit" class="btn btn-success" id="submitBtn">Submit Application</button>
+                        </div>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    
+    <script>
+        $(document).ready(function() {
+            // Custom validation for form submission
+            $('#submitBtn').click(function(e) {
+                var isValid = true;
+                
+                // Check all required fields
+                $('input[required], select[required], textarea[required]').each(function() {
+                    if ($(this).val() === '' || $(this).val() === null) {
+                        isValid = false;
+                        $(this).addClass('is-invalid');
+                    } else {
+                        $(this).removeClass('is-invalid');
+                    }
+                });
+                
+                // Check radio button groups
+                if (!$('input[name="Category"]:checked').length) {
+                    isValid = false;
+                    $('input[name="Category"]').addClass('is-invalid');
+                } else {
+                    $('input[name="Category"]').removeClass('is-invalid');
+                }
+                
+                if (!isValid) {
+                    e.preventDefault();
+                }
+            });
+            
+            // Remove validation styling on input
+            $('input, select, textarea').on('input change', function() {
+                $(this).removeClass('is-invalid');
+            });
+            
+            // Name validation - only letters and spaces
+            $('#LastName, #FirstName').on('input', function() {
+                var value = $(this).val();
+                var namePattern = /^[a-zA-Z\s]*$/;
+                
+                if (!namePattern.test(value)) {
+                    // Remove invalid characters
+                    $(this).val(value.replace(/[^a-zA-Z\s]/g, ''));
+                }
+            });
+            
+            // School year validation - format YYYY-YYYY
+            $('#SchoolYear').on('input', function() {
+                var value = $(this).val();
+                var yearPattern = /^[\d-]*$/;
+                
+                if (!yearPattern.test(value)) {
+                    // Remove invalid characters (keep only numbers and hyphens)
+                    $(this).val(value.replace(/[^\d-]/g, ''));
+                }
+                
+                // Auto-format as user types
+                if (value.length === 4 && !value.includes('-')) {
+                    $(this).val(value + '-');
+                }
+            });
+            
+            // Prevent pasting invalid content
+            $('#LastName, #FirstName').on('paste', function(e) {
+                setTimeout(() => {
+                    var value = $(this).val();
+                    $(this).val(value.replace(/[^a-zA-Z\s]/g, ''));
+                }, 10);
+            });
+            
+            $('#SchoolYear').on('paste', function(e) {
+                setTimeout(() => {
+                    var value = $(this).val();
+                    $(this).val(value.replace(/[^\d-]/g, ''));
+                }, 10);
+            });
+        });
+    </script>
+}
