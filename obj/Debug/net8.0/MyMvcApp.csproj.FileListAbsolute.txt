@@ -28,3 +28,4 @@
 /Users/hawwy/Desktop/ELDNET/MyMvcApp/obj/Debug/net8.0/MyMvcApp.pdb
 /Users/hawwy/Desktop/ELDNET/MyMvcApp/obj/Debug/net8.0/MyMvcApp.genruntimeconfig.cache
 /Users/hawwy/Desktop/ELDNET/MyMvcApp/obj/Debug/net8.0/ref/MyMvcApp.dll
+/Users/hawwy/Desktop/ELDNET/MyMvcApp/obj/Debug/net8.0/MyMvcApp.sourcelink.json

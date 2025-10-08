@@ -1,0 +1,300 @@
+@model MyMvcApp.Models.LockerApplication
+
+@{
+    ViewData["Title"] = "Locker Application";
+}
+
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2 class="text-warning mb-0">Locker Rental Application</h2>
+                <a href="@Url.Action("Index", "Locker")" class="btn btn-outline-secondary">Back to Dashboard</a>
+            </div>
+        </div>
+    </div>
+
+    @if (!ViewData.ModelState.IsValid)
+    {
+        <div class="alert alert-danger">
+            <h6><i class="fas fa-exclamation-triangle"></i> Please correct the following errors:</h6>
+            <ul class="mb-0">
+                @foreach (var error in ViewData.ModelState.Values.SelectMany(v => v.Errors))
+                {
+                    <li>@error.ErrorMessage</li>
+                }
+            </ul>
+        </div>
+    }
+
+    <div class="card">
+        <div class="card-body">
+            <form asp-action="Apply" method="post" novalidate>
+                @Html.AntiForgeryToken()
+                
+                <!-- Personal Information Section -->
+                <div class="row mb-4">
+                    <div class="col-12">
+                        <h5 class="text-secondary border-bottom pb-2">Personal Information</h5>
+                    </div>
+                </div>
+
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <label asp-for="LastName" class="form-label">Last Name <span class="text-danger">*</span></label>
+                        <input asp-for="LastName" class="form-control" required>
+                        <span asp-validation-for="LastName" class="text-danger"></span>
+                    </div>
+                    <div class="col-md-6">
+                        <label asp-for="FirstName" class="form-label">First Name <span class="text-danger">*</span></label>
+                        <input asp-for="FirstName" class="form-control" required>
+                        <span asp-validation-for="FirstName" class="text-danger"></span>
+                    </div>
+                </div>
+
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <label asp-for="ContactNumber" class="form-label">Contact Number <span class="text-danger">*</span></label>
+                        <input asp-for="ContactNumber" class="form-control" placeholder="e.g., +63 912 345 6789" required>
+                        <span asp-validation-for="ContactNumber" class="text-danger"></span>
+                    </div>
+                    <div class="col-md-6">
+                        <label asp-for="EmailAddress" class="form-label">Email Address <span class="text-danger">*</span></label>
+                        <input asp-for="EmailAddress" class="form-control" type="email" placeholder="your.email@example.com" required>
+                        <span asp-validation-for="EmailAddress" class="text-danger"></span>
+                    </div>
+                </div>
+
+                <!-- Category Section -->
+                <div class="row mb-4">
+                    <div class="col-12">
+                        <h5 class="text-secondary border-bottom pb-2">Category</h5>
+                    </div>
+                </div>
+
+                <div class="row mb-3">
+                    <div class="col-md-4">
+                        <label class="form-label">Category <span class="text-danger">*</span></label>
+                        <div>
+                            <div class="form-check">
+                                <input asp-for="Category" class="form-check-input" type="radio" value="student" id="student" required>
+                                <label class="form-check-label" for="student">Student</label>
+                            </div>
+                            <div class="form-check">
+                                <input asp-for="Category" class="form-check-input" type="radio" value="faculty" id="faculty" required>
+                                <label class="form-check-label" for="faculty">Faculty</label>
+                            </div>
+                            <div class="form-check">
+                                <input asp-for="Category" class="form-check-input" type="radio" value="non-teaching" id="nonTeaching" required>
+                                <label class="form-check-label" for="nonTeaching">Non-Teaching Staff</label>
+                            </div>
+                        </div>
+                        <span asp-validation-for="Category" class="text-danger"></span>
+                    </div>
+                    
+                    <!-- Student-only fields -->
+                    <div class="col-md-4 student-fields" style="display: none;">
+                        <label asp-for="Department" class="form-label">Department <span class="text-danger">*</span></label>
+                        <input asp-for="Department" class="form-control student-required">
+                        <span asp-validation-for="Department" class="text-danger"></span>
+                    </div>
+                    <div class="col-md-4 student-fields" style="display: none;">
+                        <label asp-for="CourseYear" class="form-label">Course & Year <span class="text-danger">*</span></label>
+                        <input asp-for="CourseYear" class="form-control student-required" placeholder="e.g., BSIT 3rd Year">
+                        <span asp-validation-for="CourseYear" class="text-danger"></span>
+                    </div>
+                </div>
+
+                <!-- Locker Details Section -->
+                <div class="row mb-4">
+                    <div class="col-12">
+                        <h5 class="text-secondary border-bottom pb-2">Locker Preferences</h5>
+                    </div>
+                </div>
+
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <label asp-for="LockerSize" class="form-label">Locker Size <span class="text-danger">*</span></label>
+                        <select asp-for="LockerSize" class="form-select" required>
+                            <option value="">Select Locker Size</option>
+                            <option value="small">Small (12" x 12" x 18") - ₱200/month</option>
+                            <option value="medium">Medium (18" x 18" x 24") - ₱350/month</option>
+                            <option value="large">Large (24" x 24" x 36") - ₱500/month</option>
+                        </select>
+                        <span asp-validation-for="LockerSize" class="text-danger"></span>
+                    </div>
+                    <div class="col-md-6">
+                        <label asp-for="LocationPreference" class="form-label">Location Preference <span class="text-danger">*</span></label>
+                        <select asp-for="LocationPreference" class="form-select" required>
+                            <option value="">Select Location</option>
+                            <option value="main-building">Main Building - Ground Floor</option>
+                            <option value="main-building-2f">Main Building - 2nd Floor</option>
+                            <option value="library">Library Building</option>
+                            <option value="gymnasium">Gymnasium</option>
+                            <option value="cafeteria">Cafeteria Area</option>
+                            <option value="student-center">Student Center</option>
+                        </select>
+                        <span asp-validation-for="LocationPreference" class="text-danger"></span>
+                        <div class="mt-2">
+                            <button type="button" class="btn btn-outline-secondary" id="checkLockerAvailabilityBtn">
+                                <i class="fas fa-search me-1"></i>Check Availability
+                            </button>
+                            <div id="lockerAvailabilityStatus" class="mt-2" style="display: none;">
+                                <span id="lockerAvailabilityMessage" class="badge"></span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row mb-3">
+                    <div class="col-md-4">
+                        <label asp-for="RentalDuration" class="form-label">Rental Duration (Months) <span class="text-danger">*</span></label>
+                        <select asp-for="RentalDuration" class="form-select" required>
+                            <option value="">Select Duration</option>
+                            <option value="1">1 Month</option>
+                            <option value="2">2 Months</option>
+                            <option value="3">3 Months</option>
+                            <option value="6">6 Months</option>
+                            <option value="12">12 Months</option>
+                        </select>
+                        <span asp-validation-for="RentalDuration" class="text-danger"></span>
+                    </div>
+                    <div class="col-md-8">
+                        <label asp-for="Purpose" class="form-label">Purpose of Locker Rental <span class="text-danger">*</span></label>
+                        <textarea asp-for="Purpose" class="form-control" rows="3" placeholder="Describe what you plan to store and why you need the locker" required></textarea>
+                        <span asp-validation-for="Purpose" class="text-danger"></span>
+                    </div>
+                </div>
+
+                <!-- Submit Button -->
+                <div class="row mt-4">
+                    <div class="col-12">
+                        <div class="d-flex justify-content-end gap-2">
+                            <a href="@Url.Action("Index", "Locker")" class="btn btn-secondary">Cancel</a>
+                            <button type="submit" class="btn btn-warning" id="submitBtn">Submit Application</button>
+                        </div>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    
+    <script>
+        $(document).ready(function() {
+            // Custom validation for form submission
+            $('#submitBtn').click(function(e) {
+                var isValid = true;
+                
+                // Check all required fields
+                $('input[required], select[required], textarea[required]').each(function() {
+                    if ($(this).val() === '' || $(this).val() === null) {
+                        isValid = false;
+                        $(this).addClass('is-invalid');
+                    } else {
+                        $(this).removeClass('is-invalid');
+                    }
+                });
+                
+                // Check radio button groups
+                if (!$('input[name="Category"]:checked').length) {
+                    isValid = false;
+                    $('input[name="Category"]').addClass('is-invalid');
+                } else {
+                    $('input[name="Category"]').removeClass('is-invalid');
+                }
+                
+                if (!isValid) {
+                    e.preventDefault();
+                }
+            });
+            
+            // Remove validation styling on input
+            $('input, select, textarea').on('input change', function() {
+                $(this).removeClass('is-invalid');
+            });
+            
+            // Category change handler - show/hide student fields
+            $('input[name="Category"]').on('change', function() {
+                var selectedCategory = $(this).val();
+                
+                if (selectedCategory === 'student') {
+                    $('.student-fields').show();
+                    $('.student-required').attr('required', true);
+                } else {
+                    $('.student-fields').hide();
+                    $('.student-required').attr('required', false).removeClass('is-invalid');
+                    $('#Department').val('');
+                    $('#CourseYear').val('');
+                }
+            });
+            
+            // Name validation - only letters and spaces
+            $('#LastName, #FirstName').on('input', function() {
+                var value = $(this).val();
+                var namePattern = /^[a-zA-Z\s]*$/;
+                
+                if (!namePattern.test(value)) {
+                    $(this).val(value.replace(/[^a-zA-Z\s]/g, ''));
+                }
+            });
+            
+            // Check locker availability
+            $('#checkLockerAvailabilityBtn').on('click', function() {
+                var lockerSize = $('#LockerSize').val();
+                var locationPreference = $('#LocationPreference').val();
+                
+                if (!lockerSize || !locationPreference) {
+                    alert('Please select both locker size and location preference before checking availability.');
+                    return;
+                }
+                
+                // Show loading state
+                $(this).prop('disabled', true).text('Checking...');
+                
+                $.ajax({
+                    url: '@Url.Action("CheckLockerAvailability", "Locker")',
+                    type: 'POST',
+                    data: {
+                        lockerSize: lockerSize,
+                        locationPreference: locationPreference
+                    },
+                    success: function(result) {
+                        $('#lockerAvailabilityStatus').show();
+                        var messageElement = $('#lockerAvailabilityMessage');
+                        
+                        if (result.available) {
+                            messageElement.removeClass('bg-danger').addClass('bg-success')
+                                .text('✓ Available');
+                        } else {
+                            messageElement.removeClass('bg-success').addClass('bg-danger')
+                                .text('✗ Not Available');
+                        }
+                    },
+                    error: function() {
+                        alert('Error checking availability. Please try again.');
+                    },
+                    complete: function() {
+                        $('#checkLockerAvailabilityBtn').prop('disabled', false).text('Check Availability');
+                    }
+                });
+            });
+            
+            // Prevent pasting invalid content
+            $('#LastName, #FirstName').on('paste', function(e) {
+                setTimeout(() => {
+                    var value = $(this).val();
+                    $(this).val(value.replace(/[^a-zA-Z\s]/g, ''));
+                }, 10);
+            });
+            
+            // Clear availability status when locker details change
+            $('#LockerSize, #LocationPreference').on('change', function() {
+                $('#lockerAvailabilityStatus').hide();
+            });
+        });
+    </script>
+}

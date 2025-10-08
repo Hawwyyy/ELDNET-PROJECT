@@ -1,0 +1,89 @@
+@{
+    ViewData["Title"] = "Locker Dashboard";
+}
+
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2 class="text-warning mb-0">
+                    <i class="fas fa-lock me-2"></i>Locker Dashboard
+                </h2>
+                <a href="@Url.Action("Index", "Home")" class="btn btn-outline-secondary">
+                    <i class="fas fa-arrow-left me-1"></i>Back to Home
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Actions -->
+    <div class="row mb-4">
+        <div class="col-md-6 mb-4">
+            <div class="card h-100 shadow-sm border-0">
+                <div class="card-body text-center d-flex flex-column p-4">
+                    <div class="mb-3">
+                        <i class="fas fa-plus-circle text-warning" style="font-size: 4rem;"></i>
+                    </div>
+                    <h5 class="card-title fw-bold">Apply for Locker Rental</h5>
+                    <p class="card-text text-muted flex-grow-1">Submit an application to rent a secure locker for your personal belongings.</p>
+                    <a href="@Url.Action("Apply", "Locker")" class="btn btn-warning btn-lg mt-auto">
+                        <i class="fas fa-edit me-2"></i>Start Application
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6 mb-4">
+            <div class="card h-100 shadow-sm border-0">
+                <div class="card-body text-center d-flex flex-column p-4">
+                    <div class="mb-3">
+                        <i class="fas fa-list-alt text-info" style="font-size: 4rem;"></i>
+                    </div>
+                    <h5 class="card-title fw-bold">View My Locker Rentals</h5>
+                    <p class="card-text text-muted flex-grow-1">Check the status and details of your locker rental applications.</p>
+                    <a href="#" class="btn btn-info btn-lg mt-auto">
+                        <i class="fas fa-eye me-2"></i>View
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Information Panel -->
+    <div class="row mt-4">
+        <div class="col-12">
+            <div class="card border-warning">
+                <div class="card-header bg-warning text-dark">
+                    <h6 class="mb-0">
+                        <i class="fas fa-info-circle me-2"></i>Locker Rental Information & Guidelines
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h6 class="text-warning">Available Locker Sizes:</h6>
+                            <ul class="list-unstyled">
+                                <li><i class="fas fa-check text-success me-2"></i>Small (12" x 12" x 18") - ₱200/month</li>
+                                <li><i class="fas fa-check text-success me-2"></i>Medium (18" x 18" x 24") - ₱350/month</li>
+                                <li><i class="fas fa-check text-success me-2"></i>Large (24" x 24" x 36") - ₱500/month</li>
+                            </ul>
+                        </div>
+                        <div class="col-md-6">
+                            <h6 class="text-warning">Rental Guidelines:</h6>
+                            <ul class="list-unstyled">
+                                <li><i class="fas fa-clock text-info me-2"></i>Minimum 1 month rental</li>
+                                <li><i class="fas fa-calendar text-info me-2"></i>Maximum 12 months rental</li>
+                                <li><i class="fas fa-key text-info me-2"></i>Security deposit required</li>
+                                <li><i class="fas fa-shield-alt text-info me-2"></i>Contents insurance recommended</li>
+                            </ul>
+                        </div>
+                    </div>
+                    <div class="alert alert-warning mt-3" role="alert">
+                        <i class="fas fa-exclamation-triangle me-2"></i>
+                        <strong>Important:</strong> Locker assignments are subject to availability. Payment is required within 7 days of approval to secure your locker.
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

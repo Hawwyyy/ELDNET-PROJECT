@@ -7,13 +7,19 @@ namespace MyMvcApp.Controllers
     {
         public IActionResult Index()
         {
+            // Gate Pass dashboard - no statistics or applications data (admin only)
+            return View();
+        }
+
+        public IActionResult Apply()
+        {
             var model = new GatePassApplication();
             return View(model);
         }
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public IActionResult Index(GatePassApplication model)
+        public IActionResult Apply(GatePassApplication model)
         {
             if (ModelState.IsValid)
             {

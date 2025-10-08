@@ -1,0 +1,94 @@
+@{
+    ViewData["Title"] = "Reservation Dashboard";
+}
+
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2 class="text-primary mb-0">
+                    <i class="fas fa-calendar-check me-2"></i>Reservation Dashboard
+                </h2>
+                <a href="@Url.Action("Index", "Home")" class="btn btn-outline-secondary">
+                    <i class="fas fa-arrow-left me-1"></i>Back to Home
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Actions -->
+    <div class="row mb-4">
+        <div class="col-md-6 mb-4">
+            <div class="card h-100 shadow-sm border-0">
+                <div class="card-body text-center d-flex flex-column p-4">
+                    <div class="mb-3">
+                        <i class="fas fa-plus-circle text-primary" style="font-size: 4rem;"></i>
+                    </div>
+                    <h5 class="card-title fw-bold">Make New Reservation</h5>
+                    <p class="card-text text-muted flex-grow-1">Reserve a facility or room for your event, meeting, or activity.</p>
+                    <a href="@Url.Action("Apply", "Reservation")" class="btn btn-primary btn-lg mt-auto">
+                        <i class="fas fa-calendar-plus me-2"></i>Start Reservation
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6 mb-4">
+            <div class="card h-100 shadow-sm border-0">
+                <div class="card-body text-center d-flex flex-column p-4">
+                    <div class="mb-3">
+                        <i class="fas fa-list-alt text-info" style="font-size: 4rem;"></i>
+                    </div>
+                    <h5 class="card-title fw-bold">View My Reservations</h5>
+                    <p class="card-text text-muted flex-grow-1">Check the status and details of your facility reservations.</p>
+                    <a href="#" class="btn btn-info btn-lg mt-auto">
+                        <i class="fas fa-eye me-2"></i>View
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Information Panel -->
+    <div class="row mt-4">
+        <div class="col-12">
+            <div class="card border-primary">
+                <div class="card-header bg-primary text-white">
+                    <h6 class="mb-0">
+                        <i class="fas fa-info-circle me-2"></i>Reservation Information & Guidelines
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h6 class="text-primary">Available Facilities:</h6>
+                            <ul class="list-unstyled">
+                                <li><i class="fas fa-check text-success me-2"></i>Classrooms</li>
+                                <li><i class="fas fa-check text-success me-2"></i>Laboratories</li>
+                                <li><i class="fas fa-check text-success me-2"></i>Auditorium</li>
+                                <li><i class="fas fa-check text-success me-2"></i>Conference Rooms</li>
+                                <li><i class="fas fa-check text-success me-2"></i>Gymnasium</li>
+                                <li><i class="fas fa-check text-success me-2"></i>Library Rooms</li>
+                                <li><i class="fas fa-check text-success me-2"></i>Outdoor Facilities</li>
+                            </ul>
+                        </div>
+                        <div class="col-md-6">
+                            <h6 class="text-primary">Reservation Guidelines:</h6>
+                            <ul class="list-unstyled">
+                                <li><i class="fas fa-clock text-warning me-2"></i>Submit at least 24 hours in advance</li>
+                                <li><i class="fas fa-calendar text-warning me-2"></i>Maximum 6 months ahead</li>
+                                <li><i class="fas fa-users text-warning me-2"></i>Specify participant count</li>
+                                <li><i class="fas fa-clipboard-list text-warning me-2"></i>Detailed purpose required</li>
+                            </ul>
+                        </div>
+                    </div>
+                    <div class="alert alert-info mt-3" role="alert">
+                        <i class="fas fa-lightbulb me-2"></i>
+                        <strong>Tip:</strong> Use the availability checker in the reservation form to ensure your preferred 
+                        time slot is available before submitting your application.
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

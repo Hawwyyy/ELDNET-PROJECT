@@ -1,0 +1,327 @@
+@model MyMvcApp.Models.ReservationApplication
+
+@{
+    ViewData["Title"] = "Reservation Application";
+}
+
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2 class="text-primary mb-0">Reservation Application</h2>
+                <a href="@Url.Action("Index", "Reservation")" class="btn btn-outline-secondary">Back to Dashboard</a>
+            </div>
+        </div>
+    </div>
+
+    @if (!ViewData.ModelState.IsValid)
+    {
+        <div class="alert alert-danger">
+            <h6><i class="fas fa-exclamation-triangle"></i> Please correct the following errors:</h6>
+            <ul class="mb-0">
+                @foreach (var error in ViewData.ModelState.Values.SelectMany(v => v.Errors))
+                {
+                    <li>@error.ErrorMessage</li>
+                }
+            </ul>
+        </div>
+    }
+
+    <div class="card">
+        <div class="card-body">
+            <form asp-action="Apply" method="post" novalidate>
+                @Html.AntiForgeryToken()
+                
+                <!-- Personal Information Section -->
+                <div class="row mb-4">
+                    <div class="col-12">
+                        <h5 class="text-secondary border-bottom pb-2">Personal Information</h5>
+                    </div>
+                </div>
+
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <label asp-for="LastName" class="form-label">Last Name <span class="text-danger">*</span></label>
+                        <input asp-for="LastName" class="form-control" required>
+                        <span asp-validation-for="LastName" class="text-danger"></span>
+                    </div>
+                    <div class="col-md-6">
+                        <label asp-for="FirstName" class="form-label">First Name <span class="text-danger">*</span></label>
+                        <input asp-for="FirstName" class="form-control" required>
+                        <span asp-validation-for="FirstName" class="text-danger"></span>
+                    </div>
+                </div>
+
+
+
+                <!-- Category Section -->
+                <div class="row mb-4">
+                    <div class="col-12">
+                        <h5 class="text-secondary border-bottom pb-2">Category</h5>
+                    </div>
+                </div>
+
+                <div class="row mb-3">
+                    <div class="col-md-4">
+                        <label class="form-label">Category <span class="text-danger">*</span></label>
+                        <div>
+                            <div class="form-check">
+                                <input asp-for="Category" class="form-check-input" type="radio" value="student" id="student" required>
+                                <label class="form-check-label" for="student">Student</label>
+                            </div>
+                            <div class="form-check">
+                                <input asp-for="Category" class="form-check-input" type="radio" value="faculty" id="faculty" required>
+                                <label class="form-check-label" for="faculty">Faculty</label>
+                            </div>
+                            <div class="form-check">
+                                <input asp-for="Category" class="form-check-input" type="radio" value="non-teaching" id="nonTeaching" required>
+                                <label class="form-check-label" for="nonTeaching">Non-Teaching Staff</label>
+                            </div>
+                        </div>
+                        <span asp-validation-for="Category" class="text-danger"></span>
+                    </div>
+                    
+                    <!-- Student-only fields -->
+                    <div class="col-md-4 student-fields" style="display: none;">
+                        <label asp-for="Department" class="form-label">Department <span class="text-danger">*</span></label>
+                        <input asp-for="Department" class="form-control student-required">
+                        <span asp-validation-for="Department" class="text-danger"></span>
+                    </div>
+                    <div class="col-md-4 student-fields" style="display: none;">
+                        <label asp-for="CourseYear" class="form-label">Course & Year <span class="text-danger">*</span></label>
+                        <input asp-for="CourseYear" class="form-control student-required" placeholder="e.g., BSIT 3rd Year">
+                        <span asp-validation-for="CourseYear" class="text-danger"></span>
+                    </div>
+                </div>
+
+                <!-- Reservation Details Section -->
+                <div class="row mb-4">
+                    <div class="col-12">
+                        <h5 class="text-secondary border-bottom pb-2">Reservation Details</h5>
+                    </div>
+                </div>
+
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <label asp-for="FacilityType" class="form-label">Facility Type <span class="text-danger">*</span></label>
+                        <select asp-for="FacilityType" class="form-select" required>
+                            <option value="">Select Facility Type</option>
+                            <option value="classroom">Classroom</option>
+                            <option value="laboratory">Laboratory</option>
+                            <option value="auditorium">Auditorium</option>
+                            <option value="conference-room">Conference Room</option>
+                            <option value="gymnasium">Gymnasium</option>
+                            <option value="library-room">Library Room</option>
+                            <option value="cafeteria">Cafeteria</option>
+                            <option value="outdoor-facility">Outdoor Facility</option>
+                            <option value="other">Other</option>
+                        </select>
+                        <span asp-validation-for="FacilityType" class="text-danger"></span>
+                    </div>
+                    <div class="col-md-6">
+                        <label asp-for="SpecificFacility" class="form-label">Specific Facility/Room <span class="text-danger">*</span></label>
+                        <input asp-for="SpecificFacility" class="form-control" placeholder="e.g., Room 101, Computer Lab A" required>
+                        <span asp-validation-for="SpecificFacility" class="text-danger"></span>
+                        <div class="mt-2">
+                            <button type="button" class="btn btn-outline-secondary" id="checkAvailabilityBtn">
+                                <i class="fas fa-search me-1"></i>Check Availability
+                            </button>
+                            <div id="availabilityStatus" class="mt-2" style="display: none;">
+                                <span id="availabilityMessage" class="badge"></span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row mb-3">
+                    <div class="col-md-4">
+                        <label asp-for="ReservationDate" class="form-label">Reservation Date <span class="text-danger">*</span></label>
+                        <input asp-for="ReservationDate" class="form-control" type="date" required min="@DateTime.Now.AddDays(1).ToString("yyyy-MM-dd")" max="@DateTime.Now.AddYears(1).ToString("yyyy-MM-dd")">
+                        <span asp-validation-for="ReservationDate" class="text-danger"></span>
+                    </div>
+                    <div class="col-md-4">
+                        <label asp-for="StartTime" class="form-label">Start Time <span class="text-danger">*</span></label>
+                        <input asp-for="StartTime" class="form-control" type="time" required>
+                        <span asp-validation-for="StartTime" class="text-danger"></span>
+                    </div>
+                    <div class="col-md-4">
+                        <label asp-for="EndTime" class="form-label">End Time <span class="text-danger">*</span></label>
+                        <input asp-for="EndTime" class="form-control" type="time" required>
+                        <span asp-validation-for="EndTime" class="text-danger"></span>
+                    </div>
+                </div>
+
+                <div class="row mb-3">
+                    <div class="col-md-8">
+                        <label asp-for="Purpose" class="form-label">Purpose of Reservation <span class="text-danger">*</span></label>
+                        <textarea asp-for="Purpose" class="form-control" rows="3" placeholder="Describe the purpose and activities planned" required></textarea>
+                        <span asp-validation-for="Purpose" class="text-danger"></span>
+                    </div>
+                    <div class="col-md-4">
+                        <label asp-for="NumberOfParticipants" class="form-label">Number of Participants <span class="text-danger">*</span></label>
+                        <input asp-for="NumberOfParticipants" class="form-control" type="number" min="1" max="1000" required>
+                        <span asp-validation-for="NumberOfParticipants" class="text-danger"></span>
+                    </div>
+                </div>
+
+                <!-- Submit Button -->
+                <div class="row mt-4">
+                    <div class="col-12">
+                        <div class="d-flex justify-content-end gap-2">
+                            <a href="@Url.Action("Index", "Reservation")" class="btn btn-secondary">Cancel</a>
+                            <button type="submit" class="btn btn-primary" id="submitBtn">Submit Application</button>
+                        </div>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    
+    <script>
+        $(document).ready(function() {
+            // Custom validation for form submission
+            $('#submitBtn').click(function(e) {
+                var isValid = true;
+                
+                // Check all required fields
+                $('input[required], select[required], textarea[required]').each(function() {
+                    if ($(this).val() === '' || $(this).val() === null) {
+                        isValid = false;
+                        $(this).addClass('is-invalid');
+                    } else {
+                        $(this).removeClass('is-invalid');
+                    }
+                });
+                
+                // Check radio button groups
+                if (!$('input[name="Category"]:checked').length) {
+                    isValid = false;
+                    $('input[name="Category"]').addClass('is-invalid');
+                } else {
+                    $('input[name="Category"]').removeClass('is-invalid');
+                }
+                
+                // Validate time range
+                var startTime = $('#StartTime').val();
+                var endTime = $('#EndTime').val();
+                if (startTime && endTime && startTime >= endTime) {
+                    isValid = false;
+                    $('#EndTime').addClass('is-invalid');
+                    $('#EndTime').next('.text-danger').text('End time must be after start time');
+                }
+                
+                if (!isValid) {
+                    e.preventDefault();
+                }
+            });
+            
+            // Remove validation styling on input
+            $('input, select, textarea').on('input change', function() {
+                $(this).removeClass('is-invalid');
+            });
+            
+            // Category change handler - show/hide student fields
+            $('input[name="Category"]').on('change', function() {
+                var selectedCategory = $(this).val();
+                
+                if (selectedCategory === 'student') {
+                    $('.student-fields').show();
+                    $('.student-required').attr('required', true);
+                } else {
+                    $('.student-fields').hide();
+                    $('.student-required').attr('required', false).removeClass('is-invalid');
+                    $('#Department').val('');
+                    $('#CourseYear').val('');
+                }
+            });
+            
+            // Name validation - only letters and spaces
+            $('#LastName, #FirstName').on('input', function() {
+                var value = $(this).val();
+                var namePattern = /^[a-zA-Z\s]*$/;
+                
+                if (!namePattern.test(value)) {
+                    $(this).val(value.replace(/[^a-zA-Z\s]/g, ''));
+                }
+            });
+            
+            // Check room availability
+            $('#checkAvailabilityBtn').on('click', function() {
+                var facilityType = $('#FacilityType').val();
+                var specificFacility = $('#SpecificFacility').val();
+                var reservationDate = $('#ReservationDate').val();
+                var startTime = $('#StartTime').val();
+                var endTime = $('#EndTime').val();
+                
+                if (!facilityType || !specificFacility || !reservationDate || !startTime || !endTime) {
+                    alert('Please fill in all reservation details before checking availability.');
+                    return;
+                }
+                
+                // Show loading state
+                $(this).prop('disabled', true).text('Checking...');
+                
+                $.ajax({
+                    url: '@Url.Action("CheckAvailability", "Reservation")',
+                    type: 'POST',
+                    data: {
+                        facilityType: facilityType,
+                        specificFacility: specificFacility,
+                        reservationDate: reservationDate,
+                        startTime: startTime,
+                        endTime: endTime
+                    },
+                    success: function(result) {
+                        $('#availabilityStatus').show();
+                        var messageElement = $('#availabilityMessage');
+                        
+                        if (result.available) {
+                            messageElement.removeClass('bg-danger').addClass('bg-success')
+                                .text('✓ Available');
+                        } else {
+                            messageElement.removeClass('bg-success').addClass('bg-danger')
+                                .text('✗ Not Available');
+                        }
+                    },
+                    error: function() {
+                        alert('Error checking availability. Please try again.');
+                    },
+                    complete: function() {
+                        $('#checkAvailabilityBtn').prop('disabled', false).text('Check Availability');
+                    }
+                });
+            });
+            
+            // Time validation
+            $('#EndTime').on('change', function() {
+                var startTime = $('#StartTime').val();
+                var endTime = $(this).val();
+                
+                if (startTime && endTime && startTime >= endTime) {
+                    $(this).addClass('is-invalid');
+                    $(this).next('.text-danger').text('End time must be after start time');
+                } else {
+                    $(this).removeClass('is-invalid');
+                    $(this).next('.text-danger').text('');
+                }
+            });
+            
+            // Prevent pasting invalid content
+            $('#LastName, #FirstName').on('paste', function(e) {
+                setTimeout(() => {
+                    var value = $(this).val();
+                    $(this).val(value.replace(/[^a-zA-Z\s]/g, ''));
+                }, 10);
+            });
+            
+            // Clear availability status when reservation details change
+            $('#FacilityType, #SpecificFacility, #ReservationDate, #StartTime, #EndTime').on('change', function() {
+                $('#availabilityStatus').hide();
+            });
+        });
+    </script>
+}

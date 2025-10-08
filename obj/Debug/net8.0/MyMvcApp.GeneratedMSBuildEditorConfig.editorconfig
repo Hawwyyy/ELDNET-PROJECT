@@ -18,6 +18,26 @@ build_property.GenerateRazorMetadataSourceChecksumAttributes =
 build_property.MSBuildProjectDirectory = /Users/hawwy/Desktop/ELDNET/MyMvcApp
 build_property._RazorSourceGeneratorDebug = 
 
+[/Users/hawwy/Desktop/ELDNET/MyMvcApp/Views/Admin/Dashboard.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3MvQWRtaW4vRGFzaGJvYXJkLmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[/Users/hawwy/Desktop/ELDNET/MyMvcApp/Views/Admin/ManageGatePasses.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3MvQWRtaW4vTWFuYWdlR2F0ZVBhc3Nlcy5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[/Users/hawwy/Desktop/ELDNET/MyMvcApp/Views/Admin/ManageLockers.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3MvQWRtaW4vTWFuYWdlTG9ja2Vycy5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[/Users/hawwy/Desktop/ELDNET/MyMvcApp/Views/Admin/ManageReservations.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3MvQWRtaW4vTWFuYWdlUmVzZXJ2YXRpb25zLmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[/Users/hawwy/Desktop/ELDNET/MyMvcApp/Views/GatePass/Apply.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3MvR2F0ZVBhc3MvQXBwbHkuY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
 [/Users/hawwy/Desktop/ELDNET/MyMvcApp/Views/GatePass/Index.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3MvR2F0ZVBhc3MvSW5kZXguY3NodG1s
 build_metadata.AdditionalFiles.CssScope = 
@@ -30,8 +50,20 @@ build_metadata.AdditionalFiles.CssScope =
 build_metadata.AdditionalFiles.TargetPath = Vmlld3MvSG9tZS9Qcml2YWN5LmNzaHRtbA==
 build_metadata.AdditionalFiles.CssScope = 
 
-[/Users/hawwy/Desktop/ELDNET/MyMvcApp/Views/Person/Create.cshtml]
-build_metadata.AdditionalFiles.TargetPath = Vmlld3MvUGVyc29uL0NyZWF0ZS5jc2h0bWw=
+[/Users/hawwy/Desktop/ELDNET/MyMvcApp/Views/Locker/Apply.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3MvTG9ja2VyL0FwcGx5LmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[/Users/hawwy/Desktop/ELDNET/MyMvcApp/Views/Locker/Index.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3MvTG9ja2VyL0luZGV4LmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[/Users/hawwy/Desktop/ELDNET/MyMvcApp/Views/Reservation/Apply.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3MvUmVzZXJ2YXRpb24vQXBwbHkuY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[/Users/hawwy/Desktop/ELDNET/MyMvcApp/Views/Reservation/Index.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3MvUmVzZXJ2YXRpb24vSW5kZXguY3NodG1s
 build_metadata.AdditionalFiles.CssScope = 
 
 [/Users/hawwy/Desktop/ELDNET/MyMvcApp/Views/Shared/Error.cshtml]

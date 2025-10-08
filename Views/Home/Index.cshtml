@@ -2,10 +2,25 @@
     ViewData["Title"] = "Home Page";
 }
 
-<h1 class="text-center text-primary mb-4 mt-4">Student Management System</h1>
+<div class="container-fluid px-4">
+    <!-- Login Section -->
+    <div class="row justify-content-end mb-4 mt-3">
+        <div class="col-auto">
+            <div class="d-flex align-items-center">
+                <span class="me-3 text-muted">Welcome, Guest</span>
+                <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#loginModal">
+                    <i class="fas fa-sign-in-alt me-1"></i>Login
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
 
-<!-- Cards Section -->
-<div class="row mb-5">
+<div class="container-fluid px-4">
+    <h1 class="text-center text-primary mb-5 mt-2">Student Management System</h1>
+
+    <!-- Cards Section -->
+    <div class="row mb-5">
     <div class="col-md-4 mb-4">
         <div class="card h-100 shadow border" style="transition: transform 0.2s, box-shadow 0.2s; cursor: pointer; background-color: #ffffff;">
             <div class="card-body text-center d-flex flex-column p-4">
@@ -27,7 +42,7 @@
                 </div>
                 <h5 class="card-title fw-bold" style="color: #212529;">RESERVATION</h5>
                 <p class="card-text flex-grow-1" style="color: #6c757d;">Book and manage reservations for facilities, rooms, and campus resources.</p>
-                <a href="#" class="btn btn-primary btn-lg mt-auto" style="color: white;">Access</a>
+                <a href="@Url.Action("Index", "Reservation")" class="btn btn-primary btn-lg mt-auto" style="color: white;">Access</a>
             </div>
         </div>
     </div>
@@ -40,8 +55,153 @@
                 </div>
                 <h5 class="card-title fw-bold" style="color: #212529;">LOCKER</h5>
                 <p class="card-text flex-grow-1" style="color: #6c757d;">Assign and manage student lockers for secure storage of personal belongings.</p>
-                <a href="#" class="btn btn-warning btn-lg mt-auto" style="color: white;">Access</a>
+                <a href="@Url.Action("Index", "Locker")" class="btn btn-warning btn-lg mt-auto" style="color: white;">Access</a>
             </div>
         </div>
     </div>
 </div>
+</div>
+
+<!-- Login Modal -->
+<div class="modal fade" id="loginModal" tabindex="-1" aria-labelledby="loginModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header bg-primary text-white">
+                <h5 class="modal-title" id="loginModalLabel">
+                    <i class="fas fa-sign-in-alt me-2"></i>Login
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <form id="loginForm">
+                    <div class="mb-3">
+                        <label for="loginUsername" class="form-label">Username</label>
+                        <input type="text" class="form-control" id="loginUsername" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="loginPassword" class="form-label">Password</label>
+                        <input type="password" class="form-control" id="loginPassword" required>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-primary" onclick="handleLogin()">
+                    <i class="fas fa-sign-in-alt me-1"></i>Login
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+
+<script>
+// Simple authentication simulation
+let currentUser = null;
+
+function handleLogin() {
+    const username = document.getElementById('loginUsername').value;
+    const password = document.getElementById('loginPassword').value;
+    
+    if (username && password) {
+        // Check hardcoded admin credentials
+        if (username === 'admin' && password === 'admin123') {
+            currentUser = {
+                name: 'Administrator',
+                username: 'admin',
+                type: 'admin'
+            };
+            
+            updateLoginStatus();
+            
+            // Properly close the modal and remove backdrop
+            const modal = bootstrap.Modal.getInstance(document.getElementById('loginModal'));
+            if (modal) {
+                modal.hide();
+            }
+            
+            // Remove any lingering backdrop
+            setTimeout(() => {
+                const backdrop = document.querySelector('.modal-backdrop');
+                if (backdrop) {
+                    backdrop.remove();
+                }
+                document.body.classList.remove('modal-open');
+                document.body.style.overflow = '';
+                document.body.style.paddingRight = '';
+                
+                // Redirect to admin dashboard after modal is closed
+                setTimeout(() => {
+                    window.location.href = '/Admin/Dashboard';
+                }, 500);
+            }, 300);
+            
+            showAlert('Login successful! Redirecting to Admin Dashboard...', 'success');
+            document.getElementById('loginForm').reset();
+        } else {
+            showAlert('Invalid username or password', 'danger');
+        }
+    } else {
+        showAlert('Please fill in all fields', 'danger');
+    }
+}
+
+function handleLogout() {
+    currentUser = null;
+    updateLoginStatus();
+    showAlert('You have been logged out successfully', 'info');
+}
+
+function updateLoginStatus() {
+    const loginSection = document.querySelector('.row.justify-content-end .col-auto .d-flex');
+    
+    if (currentUser) {
+        loginSection.innerHTML = `
+            <div class="dropdown">
+                <button class="btn btn-outline-primary dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                    <i class="fas fa-user me-1"></i>${currentUser.name}
+                </button>
+                <ul class="dropdown-menu">
+                    <li><h6 class="dropdown-header">Account</h6></li>
+                    <li><a class="dropdown-item" href="#"><i class="fas fa-user me-2"></i>Profile</a></li>
+                    <li><a class="dropdown-item" href="#"><i class="fas fa-cog me-2"></i>Settings</a></li>
+                    <li><hr class="dropdown-divider"></li>
+                    <li><a class="dropdown-item" href="#" onclick="handleLogout()"><i class="fas fa-sign-out-alt me-2"></i>Logout</a></li>
+                </ul>
+            </div>
+        `;
+    } else {
+        loginSection.innerHTML = `
+            <span class="me-3 text-muted">Welcome, Guest</span>
+            <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#loginModal">
+                <i class="fas fa-sign-in-alt me-1"></i>Login
+            </button>
+        `;
+    }
+}
+
+function showAlert(message, type) {
+    const alertDiv = document.createElement('div');
+    alertDiv.className = `alert alert-${type} alert-dismissible fade show mt-3`;
+    alertDiv.innerHTML = `
+        ${message}
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    `;
+    
+    const container = document.querySelector('.container-fluid') || document.body;
+    container.insertBefore(alertDiv, container.firstChild);
+    
+    // Auto-dismiss after 5 seconds
+    setTimeout(() => {
+        if (alertDiv.parentNode) {
+            alertDiv.remove();
+        }
+    }, 5000);
+}
+
+// Initialize on page load
+document.addEventListener('DOMContentLoaded', function() {
+    updateLoginStatus();
+});
+</script>
