@@ -1,102 +1,221 @@
 using Microsoft.AspNetCore.Mvc;
 using MyMvcApp.Models;
+using MyMvcApp.Data;
+using Microsoft.EntityFrameworkCore;
 
 namespace MyMvcApp.Controllers
 {
     public class AdminController : Controller
     {
-        public IActionResult Dashboard()
-        {
-            // Simulate admin dashboard data
-            var dashboardData = new
-            {
-                TotalUsers = 245,
-                PendingGatePasses = 12,
-                PendingReservations = 8,
-                PendingLockers = 5,
-                TotalApplicationsToday = 15,
-                
-                RecentGatePassApplications = new[]
-                {
-                    new { Id = "GP-2025-001", ApplicantName = "John Doe", StudentId = "2021-00123", DateApplied = "Oct 8, 2025", Vehicle = "Honda Civic (ABC-1234)", Status = "Pending", StatusClass = "bg-warning" },
-                    new { Id = "GP-2025-002", ApplicantName = "Jane Smith", StudentId = "2021-00456", DateApplied = "Oct 7, 2025", Vehicle = "Toyota Vios (XYZ-5678)", Status = "Pending", StatusClass = "bg-warning" },
-                    new { Id = "GP-2025-003", ApplicantName = "Mike Johnson", StudentId = "2021-00789", DateApplied = "Oct 6, 2025", Vehicle = "Yamaha Mio (DEF-9012)", Status = "Approved", StatusClass = "bg-success" },
-                    new { Id = "GP-2025-004", ApplicantName = "Sarah Wilson", StudentId = "2021-01012", DateApplied = "Oct 5, 2025", Vehicle = "Suzuki Swift (GHI-3456)", Status = "Rejected", StatusClass = "bg-danger" }
-                },
-                
-                RecentReservationApplications = new[]
-                {
-                    new { Id = "RES-2025-001", ApplicantName = "Alex Brown", StudentId = "2021-01345", DateApplied = "Oct 8, 2025", Facility = "Conference Room A", Date = "Oct 15, 2025", Status = "Pending", StatusClass = "bg-warning" },
-                    new { Id = "RES-2025-002", ApplicantName = "Lisa Garcia", StudentId = "2021-01678", DateApplied = "Oct 7, 2025", Facility = "Gymnasium", Date = "Oct 20, 2025", Status = "Approved", StatusClass = "bg-success" },
-                    new { Id = "RES-2025-003", ApplicantName = "David Lee", StudentId = "2021-01901", DateApplied = "Oct 6, 2025", Facility = "Auditorium", Date = "Oct 18, 2025", Status = "Pending", StatusClass = "bg-warning" }
-                },
-                
-                RecentLockerApplications = new[]
-                {
-                    new { Id = "LOC-2025-001", ApplicantName = "Tom Wilson", StudentId = "2021-02456", DateApplied = "Oct 8, 2025", LockerNumber = "A-123", Status = "Pending", StatusClass = "bg-warning" },
-                    new { Id = "LOC-2025-002", ApplicantName = "Amy Davis", StudentId = "2021-02789", DateApplied = "Oct 7, 2025", LockerNumber = "B-045", Status = "Approved", StatusClass = "bg-success" },
-                    new { Id = "LOC-2025-003", ApplicantName = "Chris Brown", StudentId = "2021-03012", DateApplied = "Oct 6, 2025", LockerNumber = "C-078", Status = "Pending", StatusClass = "bg-warning" }
-                }
-            };
+        private readonly ApplicationDbContext _context;
+        private readonly ILogger<AdminController> _logger;
 
-            ViewBag.DashboardData = dashboardData;
-            return View();
+        public AdminController(ApplicationDbContext context, ILogger<AdminController> logger)
+        {
+            _context = context;
+            _logger = logger;
         }
 
-        public IActionResult ManageGatePasses()
+        public async Task<IActionResult> Dashboard()
         {
-            // Simulate all gate pass applications for admin management
-            var applications = new[]
+            _logger.LogInformation("=== AdminController.Dashboard called ===");
+            
+            try
             {
-                new { Id = "GP-2025-001", ApplicantName = "John Doe", StudentId = "2021-00123", Email = "john.doe@student.uc.edu.ph", DateApplied = "Oct 8, 2025", Vehicle = "Honda Civic (ABC-1234)", Status = "Pending", StatusClass = "bg-warning", UserType = "Student" },
-                new { Id = "GP-2025-002", ApplicantName = "Jane Smith", StudentId = "2021-00456", Email = "jane.smith@student.uc.edu.ph", DateApplied = "Oct 7, 2025", Vehicle = "Toyota Vios (XYZ-5678)", Status = "Pending", StatusClass = "bg-warning", UserType = "Student" },
-                new { Id = "GP-2025-003", ApplicantName = "Mike Johnson", StudentId = "FAC-001", Email = "mike.johnson@uc.edu.ph", DateApplied = "Oct 6, 2025", Vehicle = "Yamaha Mio (DEF-9012)", Status = "Approved", StatusClass = "bg-success", UserType = "Faculty" },
-                new { Id = "GP-2025-004", ApplicantName = "Sarah Wilson", StudentId = "2021-01012", Email = "sarah.wilson@student.uc.edu.ph", DateApplied = "Oct 5, 2025", Vehicle = "Suzuki Swift (GHI-3456)", Status = "Rejected", StatusClass = "bg-danger", UserType = "Student" },
-                new { Id = "GP-2025-005", ApplicantName = "Robert Davis", StudentId = "STAFF-001", Email = "robert.davis@uc.edu.ph", DateApplied = "Oct 4, 2025", Vehicle = "Nissan Sentra (JKL-7890)", Status = "Approved", StatusClass = "bg-success", UserType = "Staff" }
-            };
+                var totalUsers = await _context.Users.CountAsync();
+                var pendingGatePasses = await _context.GatePassApplications.CountAsync(g => g.Status == "Pending");
+                var pendingReservations = await _context.ReservationApplications.CountAsync(r => r.Status == "Pending");
+                var pendingLockers = await _context.LockerApplications.CountAsync(l => l.Status == "Pending");
+                var totalApplicationsToday = await _context.GatePassApplications.CountAsync(g => g.ApplicationDate.Date == DateTime.Today)
+                                            + await _context.ReservationApplications.CountAsync(r => r.ApplicationDate.Date == DateTime.Today)
+                                            + await _context.LockerApplications.CountAsync(l => l.ApplicationDate.Date == DateTime.Today);
 
+                var recentGatePassApplications = await _context.GatePassApplications
+                    .OrderByDescending(g => g.ApplicationDate)
+                    .Take(4)
+                    .Select(g => new
+                    {
+                        Id = $"GP-{g.Id:D4}",
+                        ApplicantName = $"{g.FirstName} {g.LastName}",
+                        StudentId = g.Category,
+                        DateApplied = g.ApplicationDate.ToString("MMM dd, yyyy"),
+                        Vehicle = $"{g.Maker} ({g.PlateNo})",
+                        g.Status,
+                        StatusClass = g.Status == "Pending" ? "bg-warning" : g.Status == "Approved" ? "bg-success" : "bg-danger"
+                    })
+                    .ToListAsync();
+
+                var recentReservationApplications = await _context.ReservationApplications
+                    .OrderByDescending(r => r.ApplicationDate)
+                    .Take(4)
+                    .Select(r => new
+                    {
+                        Id = $"RES-{r.Id:D4}",
+                        ApplicantName = $"{r.FirstName} {r.LastName}",
+                        StudentId = r.Category,
+                        DateApplied = r.ApplicationDate.ToString("MMM dd, yyyy"),
+                        Facility = r.SpecificFacility,
+                        Date = r.ReservationDate.ToString("MMM dd, yyyy"),
+                        r.Status,
+                        StatusClass = r.Status == "Pending" ? "bg-warning" : r.Status == "Approved" ? "bg-success" : "bg-danger"
+                    })
+                    .ToListAsync();
+
+                var recentLockerApplications = await _context.LockerApplications
+                    .OrderByDescending(l => l.ApplicationDate)
+                    .Take(4)
+                    .Select(l => new
+                    {
+                        Id = $"LOC-{l.Id:D4}",
+                        ApplicantName = $"{l.FirstName} {l.LastName}",
+                        StudentId = l.Category,
+                        DateApplied = l.ApplicationDate.ToString("MMM dd, yyyy"),
+                        LockerNumber = $"{l.LockerSize} - {l.LocationPreference}",
+                        l.Status,
+                        StatusClass = l.Status == "Pending" ? "bg-warning" : l.Status == "Approved" ? "bg-success" : "bg-danger"
+                    })
+                    .ToListAsync();
+
+                var dashboardData = new
+                {
+                    TotalUsers = totalUsers,
+                    PendingGatePasses = pendingGatePasses,
+                    PendingReservations = pendingReservations,
+                    PendingLockers = pendingLockers,
+                    TotalApplicationsToday = totalApplicationsToday,
+                    RecentGatePassApplications = recentGatePassApplications,
+                    RecentReservationApplications = recentReservationApplications,
+                    RecentLockerApplications = recentLockerApplications
+                };
+
+                ViewBag.DashboardData = dashboardData;
+                return View();
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "ERROR in AdminController.Dashboard");
+                throw;
+            }
+        }
+
+        public async Task<IActionResult> ManageGatePasses()
+        {
+            var applications = await _context.GatePassApplications
+                .OrderByDescending(g => g.ApplicationDate)
+                .Select(g => new
+                {
+                    Id = $"GP-{g.Id:D4}",
+                    ApplicantName = $"{g.FirstName} {g.LastName}",
+                    StudentId = g.Category,
+                    Email = g.Department,
+                    Vehicle = $"{g.Maker} {g.VehicleType} ({g.PlateNo})",
+                    DateApplied = g.ApplicationDate.ToString("MMM dd, yyyy"),
+                    UserType = g.Category,
+                    g.Status,
+                    StatusClass = g.Status == "Pending" ? "bg-warning" : g.Status == "Approved" ? "bg-success" : "bg-danger"
+                })
+                .ToListAsync();
+            
             ViewBag.Applications = applications;
             return View();
         }
 
-        public IActionResult ManageReservations()
+        public async Task<IActionResult> ManageReservations()
         {
-            // Simulate all reservation applications for admin management
-            var applications = new[]
-            {
-                new { Id = "RES-2025-001", ApplicantName = "Alex Brown", StudentId = "2021-01345", Email = "alex.brown@student.uc.edu.ph", DateApplied = "Oct 8, 2025", Facility = "Conference Room A", Date = "Oct 15, 2025", Time = "9:00 AM - 12:00 PM", Status = "Pending", StatusClass = "bg-warning", UserType = "Student" },
-                new { Id = "RES-2025-002", ApplicantName = "Lisa Garcia", StudentId = "2021-01678", Email = "lisa.garcia@student.uc.edu.ph", DateApplied = "Oct 7, 2025", Facility = "Gymnasium", Date = "Oct 20, 2025", Time = "2:00 PM - 6:00 PM", Status = "Approved", StatusClass = "bg-success", UserType = "Student" },
-                new { Id = "RES-2025-003", ApplicantName = "David Lee", StudentId = "FAC-002", Email = "david.lee@uc.edu.ph", DateApplied = "Oct 6, 2025", Facility = "Auditorium", Date = "Oct 18, 2025", Time = "10:00 AM - 4:00 PM", Status = "Pending", StatusClass = "bg-warning", UserType = "Faculty" },
-                new { Id = "RES-2025-004", ApplicantName = "Emma Thompson", StudentId = "2021-02234", Email = "emma.thompson@student.uc.edu.ph", DateApplied = "Oct 5, 2025", Facility = "Computer Lab 1", Date = "Oct 12, 2025", Time = "1:00 PM - 5:00 PM", Status = "Rejected", StatusClass = "bg-danger", UserType = "Student" }
-            };
-
+            var applications = await _context.ReservationApplications
+                .OrderByDescending(r => r.ApplicationDate)
+                .Select(r => new
+                {
+                    Id = $"RES-{r.Id:D4}",
+                    ApplicantName = $"{r.FirstName} {r.LastName}",
+                    StudentId = r.Category,
+                    Email = r.Department ?? "N/A",
+                    Facility = r.SpecificFacility,
+                    ReservationDate = r.ReservationDate.ToString("MMM dd, yyyy"),
+                    TimeSlot = $"{r.StartTime:hh\\:mm} - {r.EndTime:hh\\:mm}",
+                    DateApplied = r.ApplicationDate.ToString("MMM dd, yyyy"),
+                    UserType = r.Category,
+                    Participants = r.NumberOfParticipants,
+                    r.Status,
+                    StatusClass = r.Status == "Pending" ? "bg-warning" : r.Status == "Approved" ? "bg-success" : "bg-danger"
+                })
+                .ToListAsync();
+            
             ViewBag.Applications = applications;
             return View();
         }
 
-        public IActionResult ManageLockers()
+        public async Task<IActionResult> ManageLockers()
         {
-            // Simulate all locker applications for admin management
-            var applications = new[]
-            {
-                new { Id = "LOC-2025-001", ApplicantName = "Tom Wilson", StudentId = "2021-02456", Email = "tom.wilson@student.uc.edu.ph", DateApplied = "Oct 8, 2025", LockerNumber = "A-123", Building = "Main Building", Floor = "1st Floor", Status = "Pending", StatusClass = "bg-warning", UserType = "Student" },
-                new { Id = "LOC-2025-002", ApplicantName = "Amy Davis", StudentId = "2021-02789", Email = "amy.davis@student.uc.edu.ph", DateApplied = "Oct 7, 2025", LockerNumber = "B-045", Building = "Science Building", Floor = "2nd Floor", Status = "Approved", StatusClass = "bg-success", UserType = "Student" },
-                new { Id = "LOC-2025-003", ApplicantName = "Chris Brown", StudentId = "2021-03012", Email = "chris.brown@student.uc.edu.ph", DateApplied = "Oct 6, 2025", LockerNumber = "C-078", Building = "Engineering Building", Floor = "3rd Floor", Status = "Pending", StatusClass = "bg-warning", UserType = "Student" },
-                new { Id = "LOC-2025-004", ApplicantName = "Maria Garcia", StudentId = "2021-03345", Email = "maria.garcia@student.uc.edu.ph", DateApplied = "Oct 5, 2025", LockerNumber = "D-156", Building = "Business Building", Floor = "1st Floor", Status = "Rejected", StatusClass = "bg-danger", UserType = "Student" },
-                new { Id = "LOC-2025-005", ApplicantName = "Kevin Lee", StudentId = "FAC-003", Email = "kevin.lee@uc.edu.ph", DateApplied = "Oct 4, 2025", LockerNumber = "F-001", Building = "Faculty Building", Floor = "Ground Floor", Status = "Approved", StatusClass = "bg-success", UserType = "Faculty" }
-            };
-
+            var applications = await _context.LockerApplications
+                .OrderByDescending(l => l.ApplicationDate)
+                .Select(l => new
+                {
+                    Id = $"LOC-{l.Id:D4}",
+                    ApplicantName = $"{l.FirstName} {l.LastName}",
+                    StudentId = l.Category,
+                    Email = l.EmailAddress,
+                    LockerDetails = $"{l.LockerSize} - {l.LocationPreference}",
+                    Duration = $"{l.RentalDuration} months",
+                    DateApplied = l.ApplicationDate.ToString("MMM dd, yyyy"),
+                    UserType = l.Category,
+                    l.Status,
+                    StatusClass = l.Status == "Pending" ? "bg-warning" : l.Status == "Approved" ? "bg-success" : "bg-danger"
+                })
+                .ToListAsync();
+            
             ViewBag.Applications = applications;
             return View();
         }
 
         [HttpPost]
-        public IActionResult UpdateApplicationStatus(string applicationId, string status, string type)
+        public async Task<IActionResult> UpdateApplicationStatus([FromBody] UpdateStatusRequest request)
         {
-            // Simulate updating application status
-            // In a real application, this would update the database
-            
-            return Json(new { success = true, message = $"Application {applicationId} has been {status.ToLower()}." });
+            try
+            {
+                var idString = request.ApplicationId.Split('-').LastOrDefault();
+                if (!int.TryParse(idString, out int id))
+                {
+                    return Json(new { success = false, message = "Invalid application ID" });
+                }
+
+                bool updated = false;
+                if (request.Type == "GatePass")
+                {
+                    var app = await _context.GatePassApplications.FindAsync(id);
+                    if (app != null) { app.Status = request.Status; updated = true; }
+                }
+                else if (request.Type == "Reservation")
+                {
+                    var app = await _context.ReservationApplications.FindAsync(id);
+                    if (app != null) { app.Status = request.Status; updated = true; }
+                }
+                else if (request.Type == "Locker")
+                {
+                    var app = await _context.LockerApplications.FindAsync(id);
+                    if (app != null) { app.Status = request.Status; updated = true; }
+                }
+
+                if (updated)
+                {
+                    await _context.SaveChangesAsync();
+                    return Json(new { success = true, message = $"Application {request.Status.ToLower()} successfully" });
+                }
+                
+                return Json(new { success = false, message = "Application not found" });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "ERROR updating status");
+                return Json(new { success = false, message = "Error occurred" });
+            }
         }
+    }
+
+    public class UpdateStatusRequest
+    {
+        public string ApplicationId { get; set; } = "";
+        public string Status { get; set; } = "";
+        public string Type { get; set; } = "";
     }
 }
